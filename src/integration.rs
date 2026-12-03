@@ -434,8 +434,8 @@ mod tests {
                 "--kernel",
                 &format!("target/{TARGET_TRIPLE}/release/hypervisor-fw"),
                 "--disk",
-                format!("path={os}").as_str(),
-                format!("path={ci}").as_str(),
+                format!("path={os},image_type=raw").as_str(),
+                format!("path={ci},image_type=raw").as_str(),
                 "--net",
                 &format!("tap={},mac={}", net.tap_name, net.guest_mac),
             ]);
@@ -723,9 +723,9 @@ mod tests {
                     "--kernel",
                     &format!("target/{TARGET_TRIPLE}/release/hypervisor-fw"),
                     "--disk",
-                    &format!("path={}", disk.osdisk_path),
+                    &format!("path={},image_type=raw", disk.osdisk_path),
                     "--net",
-                    "tap=",
+                    "tap=,ip=192.168.249.1,mask=255.255.255.0",
                 ]);
 
                 let stdout = fs::File::create(tmp_dir.path().join("stdout")).unwrap();
