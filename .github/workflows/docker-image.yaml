@@ -45,6 +45,8 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           flavor: |
             latest=true
+          tags: |
+            type=raw,value=20261204-0
 
       - name: Build
         uses: docker/build-push-action@v7
