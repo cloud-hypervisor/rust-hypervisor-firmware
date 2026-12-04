@@ -738,6 +738,18 @@ mod tests {
                     .spawn()
                     .expect("Expect launching Cloud Hypervisor to succeed");
 
+                let mut dnsmasq = Command::new("dnsmasq")
+                    .args([
+                        "--no-daemon",
+                        "--listen-address=192.168.249.1",
+                        "--except-interface=lo",
+                        "--bind-dynamic",
+                        "--conf-file=/dev/null",
+                        "--dhcp-range=192.168.249.2,192.168.249.2",
+                    ])
+                    .spawn()
+                    .expect("Expect launching dnsmasq to succeed");
+
                 thread::sleep(std::time::Duration::from_secs(60));
                 let r = std::panic::catch_unwind(|| {
                     let auth = windows_auth();
@@ -747,6 +759,9 @@ mod tests {
 
                 child.kill().unwrap();
                 let output = child.wait_with_output().unwrap();
+
+                let _ = dnsmasq.kill();
+                let _ = dnsmasq.wait();
 
                 handle_child_output(&tmp_dir, r, &output);
             }
