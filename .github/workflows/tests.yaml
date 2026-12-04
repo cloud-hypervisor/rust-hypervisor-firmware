@@ -1,5 +1,10 @@
 name: Rust Hypervisor Firmware Tests
-on: [pull_request, merge_group]
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches:
+      - 'dev/*/*'
 
 jobs:
   build:

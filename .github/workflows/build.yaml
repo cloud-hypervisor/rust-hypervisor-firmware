@@ -1,5 +1,10 @@
 name: Rust Hypervisor Firmware Build
-on: [pull_request, merge_group]
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches:
+      - 'dev/*/*'
 
 env:
   RUSTFLAGS: "-D warnings"
