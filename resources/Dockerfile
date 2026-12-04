@@ -40,6 +40,7 @@ RUN if [ "$TARGETARCH" = "amd64" ]; then \
 	libseccomp-dev \
 	libcap-ng-dev \
 	socat \
+	dnsmasq \
 	dosfstools \
 	cpio \
 	python3 \
