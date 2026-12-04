@@ -7,7 +7,8 @@
 CLI_NAME="Rust Hypervisor Firmware"
 
 CTR_IMAGE_TAG="ghcr.io/cloud-hypervisor/rust-hypervisor-firmware"
-CTR_IMAGE_VERSION="latest"
+# Needs to match explicit version in docker-image.yaml workflow
+CTR_IMAGE_VERSION="20261204-0"
 CTR_IMAGE="${CTR_IMAGE_TAG}:${CTR_IMAGE_VERSION}"
 
 DOCKER_RUNTIME="docker"
@@ -164,9 +165,11 @@ ensure_latest_ctr() {
         [ "$arch" = "aarch64" ] && PLATFORM="linux/arm64"
         [ "$arch" = "x86_64" ] && PLATFORM="linux/amd64"
 
-        $DOCKER_RUNTIME pull --platform "$PLATFORM" "$CTR_IMAGE"
+        if ! $DOCKER_RUNTIME pull --platform "$PLATFORM" "$CTR_IMAGE"; then
+            build_container
+        fi
 
-        ok_or_die "Error pulling container image. Aborting."
+        ok_or_die "Error pulling/building container image. Aborting."
     fi
 }
 
@@ -183,7 +186,7 @@ build_container() {
     [ "$arch" = "aarch64" ] && TARGETARCH="arm64"
     [ "$arch" = "x86_64" ] && TARGETARCH="amd64"
 
-    RUST_TOOLCHAIN="$(rustup show active-toolchain | cut -d ' ' -f1)"
+    RUST_TOOLCHAIN="$(sed -n 's/^channel = "\(.*\)"$/\1/p' "$RHF_ROOT_DIR/rust-toolchain.toml")"
 
     $DOCKER_RUNTIME build \
         -t $CTR_IMAGE \
