@@ -38,7 +38,9 @@ jobs:
         if: ${{ github.event_name != 'pull_request' }}
         run: |
           mkdir $HOME/workloads
-          az storage blob download --container-name private-images --file "$HOME/workloads/windows-server-2022-amd64-2.raw" --name windows-server-2022-amd64-2.raw --connection-string "${{ secrets.CH_PRIVATE_IMAGES }}"
+          sudo apt-get -y install zstd
+          az storage blob download --max-connections 16 --no-progress --container-name private-images --file /dev/shm/windows-server-2025-amd64-1.raw.zst --name windows-server-2025-amd64-1.raw.zst --connection-string "${{ secrets.CH_PRIVATE_IMAGES }}"
+          zstd -d -q --sparse --rm /dev/shm/windows-server-2025-amd64-1.raw.zst -o "$HOME/workloads/windows-server-2025-amd64-1.raw"
       - name: Run Windows guest integration tests
         if: ${{ github.event_name != 'pull_request' }}
         timeout-minutes: 60
