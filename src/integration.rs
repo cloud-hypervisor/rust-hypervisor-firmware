@@ -602,7 +602,7 @@ mod tests {
     mod windows {
         use crate::integration::tests::*;
 
-        const WINDOWS_IMAGE_NAME: &str = "windows-server-2022-amd64-2.raw";
+        const WINDOWS_IMAGE_NAME: &str = "windows-server-2025-amd64-1.raw";
 
         fn windows_auth() -> PasswordAuth {
             PasswordAuth {
