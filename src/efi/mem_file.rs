@@ -56,7 +56,7 @@ impl fat::Read for MemoryFile {
 
     fn seek(&mut self, position: u32) -> Result<(), fat::Error> {
         let sector_size = SectorBuf::len() as u32;
-        if position % sector_size != 0 {
+        if !position.is_multiple_of(sector_size) {
             return Err(fat::Error::InvalidOffset);
         }
 

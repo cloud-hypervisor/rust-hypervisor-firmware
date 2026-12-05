@@ -257,7 +257,7 @@ pub struct FileSystemWrapper<'a> {
 }
 
 impl<'a> FileSystemWrapper<'a> {
-    fn create_file(&self, node: crate::fat::Node<'a>) -> Option<*mut FileWrapper> {
+    fn create_file(&self, node: crate::fat::Node<'a>) -> Option<*mut FileWrapper<'_>> {
         let (status, new_address) = super::ALLOCATOR
             .borrow_mut()
             .allocate_pool(efi::LOADER_DATA, core::mem::size_of::<FileWrapper>());

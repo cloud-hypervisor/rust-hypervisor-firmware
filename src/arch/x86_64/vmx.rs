@@ -12,7 +12,7 @@ const CPUID_1_ECX_VMX: u32 = 1 << 5;
 // IA32_FEATURE_CONTROL with VMXON enabled; real BIOS does this at boot, so we
 // must too or nested virt is unusable despite VMX in CPUID.
 pub fn enable_feature_control() {
-    let has_vmx = unsafe { __cpuid(1) }.ecx & CPUID_1_ECX_VMX != 0;
+    let has_vmx = __cpuid(1).ecx & CPUID_1_ECX_VMX != 0;
     if !has_vmx {
         return;
     }
