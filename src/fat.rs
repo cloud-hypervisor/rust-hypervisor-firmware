@@ -210,10 +210,7 @@ fn ucs2_to_ascii(input: &[u16]) -> [u8; 255] {
 }
 
 pub fn is_absolute_path(path: &str) -> bool {
-    if path.starts_with('/') || path.starts_with('\\') {
-        return true;
-    }
-    false
+    path.starts_with('/') || path.starts_with('\\')
 }
 
 fn name_to_str(input: &str, output: &mut [u8]) {
@@ -330,12 +327,8 @@ impl<'a> Directory<'a> {
 
         let d = &dirs[self.offset];
 
-        // Last entry
-        if d.name[0] == 0x0 {
-            return Ok(false);
-        }
-
-        Ok(true)
+        // A zero first byte marks the end of the directory.
+        Ok(d.name[0] != 0x0)
     }
 
     // Returns and then increments to point to the next one, may return EndOfFile if
@@ -425,7 +418,7 @@ impl<'a> Directory<'a> {
         }
     }
 
-    pub fn next_node(&mut self) -> Result<(Node, [u8; 12]), Error> {
+    pub fn next_node(&mut self) -> Result<(Node<'_>, [u8; 12]), Error> {
         let de = self.next_entry()?;
         let mut name = [0_u8; 12];
         name_to_str(core::str::from_utf8(&de.name).unwrap(), &mut name);
@@ -445,7 +438,7 @@ impl<'a> Directory<'a> {
         }
     }
 
-    pub fn open(&self, path: &str) -> Result<Node, Error> {
+    pub fn open(&self, path: &str) -> Result<Node<'_>, Error> {
         let root = self.filesystem.root().unwrap();
         let dir = if is_absolute_path(path) { &root } else { self };
         self.filesystem.open_from(dir, path)
@@ -468,11 +461,10 @@ pub trait Read {
 
     // Loads the remainder of the file into the specified memory region
     fn load_file(&mut self, mem: &mut MemoryRegion) -> Result<(), Error> {
-        let mut chunks = mem.as_bytes().chunks_exact_mut(SectorBuf::len());
-        for chunk in chunks.by_ref() {
+        let (chunks, last) = mem.as_bytes().as_chunks_mut::<{ SectorBuf::len() }>();
+        for chunk in chunks {
             self.read(chunk)?;
         }
-        let last = chunks.into_remainder();
         if last.is_empty() {
             return Ok(());
         }
@@ -529,7 +521,7 @@ impl<'a> Read for File<'a> {
 
     fn seek(&mut self, position: u32) -> Result<(), Error> {
         let sector_size = SectorBuf::len() as u32;
-        if position % sector_size != 0 {
+        if !position.is_multiple_of(sector_size) {
             return Err(Error::InvalidOffset);
         }
 
@@ -799,7 +791,7 @@ impl<'a> Filesystem<'a> {
         ((cluster - 2) * self.sectors_per_cluster) + self.first_data_sector
     }
 
-    pub fn root(&self) -> Result<Directory, Error> {
+    pub fn root(&self) -> Result<Directory<'_>, Error> {
         match self.fat_type {
             FatType::FAT12 | FatType::FAT16 => {
                 let root_directory_start = self.first_data_sector - self.root_dir_sectors;
@@ -822,7 +814,7 @@ impl<'a> Filesystem<'a> {
         }
     }
 
-    fn get_file(&self, cluster: u32, size: u32) -> Result<File, Error> {
+    fn get_file(&self, cluster: u32, size: u32) -> Result<File<'_>, Error> {
         Ok(File {
             filesystem: self,
             start_cluster: cluster,
@@ -833,7 +825,7 @@ impl<'a> Filesystem<'a> {
         })
     }
 
-    fn get_directory(&self, cluster: u32) -> Result<Directory, Error> {
+    fn get_directory(&self, cluster: u32) -> Result<Directory<'_>, Error> {
         Ok(Directory {
             filesystem: self,
             cluster: Some(cluster),
@@ -843,13 +835,13 @@ impl<'a> Filesystem<'a> {
         })
     }
 
-    pub fn open(&self, path: &str) -> Result<Node, Error> {
+    pub fn open(&self, path: &str) -> Result<Node<'_>, Error> {
         // path must be absolute path
         assert!(is_absolute_path(path));
         self.open_from(&self.root().unwrap(), path)
     }
 
-    fn open_from(&self, from: &Directory, path: &str) -> Result<Node, Error> {
+    fn open_from(&self, from: &Directory, path: &str) -> Result<Node<'_>, Error> {
         let len = crate::common::ascii_length(path);
         assert!(len < 256);
         let mut p = [0_u8; 256];
