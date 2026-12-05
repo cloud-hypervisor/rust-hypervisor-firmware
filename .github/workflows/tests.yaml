@@ -16,7 +16,7 @@ jobs:
         include:
           - runner: ubuntu-latest
             coreboot-tests: true
-          - runner: bookworm-arm64
+          - runner: noble-graviton
             coreboot-tests: false
     steps:
       - name: Remove stale build artifacts
