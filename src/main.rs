@@ -5,10 +5,6 @@
 #![feature(sync_unsafe_cell)]
 #![cfg_attr(not(test), no_std)]
 #![cfg_attr(not(test), no_main)]
-#![cfg_attr(
-    all(not(test), not(feature = "integration_tests")),
-    feature(alloc_error_handler)
-)]
 #![cfg_attr(test, allow(unused_imports, dead_code))]
 #![cfg_attr(not(feature = "log-serial"), allow(unused_variables, unused_imports))]
 #![cfg_attr(target_arch = "riscv64", feature(riscv_ext_intrinsics))]
@@ -41,7 +37,7 @@ mod bootinfo;
 mod bzimage;
 #[cfg(target_arch = "x86_64")]
 mod cmos;
-#[cfg(target_arch = "x86_64")]
+#[cfg(all(target_arch = "x86_64", feature = "coreboot"))]
 mod coreboot;
 mod delay;
 mod efi;

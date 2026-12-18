@@ -100,14 +100,10 @@ impl Allocator {
     }
 
     fn find_free_allocation(&mut self) -> usize {
-        let mut free_allocation = MAX_ALLOCATIONS;
-        for i in 0..self.allocations.len() {
-            if !self.allocations[i].in_use {
-                free_allocation = i;
-                break;
-            }
-        }
-        free_allocation
+        self.allocations
+            .iter()
+            .position(|allocation| !allocation.in_use)
+            .unwrap_or(MAX_ALLOCATIONS)
     }
 
     // Find the descriptor that can contain the desired allocation

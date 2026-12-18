@@ -1,6 +1,7 @@
 {
   "llvm-target": "aarch64-unknown-none",
   "abi": "softfloat",
+  "rustc-abi": "softfloat",
   "arch": "aarch64",
   "data-layout": "e-m:e-p270:32:32-p271:32:32-p272:64:64-i8:8:32-i16:16:32-i64:64-i128:128-n32:64-S128-Fn32",
   "disable-redzone": true,
@@ -13,7 +14,7 @@
   "panic-strategy": "abort",
   "code-model": "small",
   "relocation-model": "pic",
-  "target-pointer-width": "64",
+  "target-pointer-width": 64,
   "pre-link-args": {
     "gnu-lld": [
       "--script=aarch64-unknown-none.ld",
